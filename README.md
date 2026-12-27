@@ -39,7 +39,7 @@ Be familiar with underlying concepts like bash commands, git, docker, package ma
 
 # Labs
 
-### 00. [Bash](/labs/00_bash_cloudshell)
+### 00. [Linux/Bash](/labs/00_linux_bash)
 
 ### 01. [GitHub](/labs/01_github)
 

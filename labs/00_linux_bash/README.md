@@ -1,0 +1,499 @@
+# 🐧 Chainguard Account Manager Lab: Intro to Linux & Bash
+
+Welcome to your first hands-on lab in Linux and Bash! This guide is tailored for Chainguard account managers who are getting started with the command line. No prior knowledge required. You'll see these concepts repeated in other higher level technology like containers, CI scripts, package managers, etc.
+
+This is a light lesson. It focuses on three things, because almost every "why doesn't this work?" moment in the later labs comes back to one of them:
+
+1. Navigate the Linux file system and always know what directory you are in.
+2. Create the working directory you will use for the rest of these labs, and know how to get back to it.
+3. Make sure `chainctl` is installed and authenticated, and that `docker` can pull Chainguard images.
+
+Everything else (file permissions, environment variables, how `$PATH` works) is still here, but moved to Extra Credit at the bottom.
+
+---
+
+## Module 1: Filesystem Navigation
+
+### Concept Overview
+Linux systems organize data in hierarchical directories. Mastering navigation is essential. Every command you run in the later labs (docker, git, chainctl) runs *from somewhere* in this hierarchy and expects certain files to be there. If you don't know where you are, the command doesn't either.
+
+### Key Terms
+- **Directory/LFHS**: Folder on a system (`/etc`, `/home`)  - common name for the Linux FileSystem Hierarchy Structure
+- **Path**: Location of a file or directory
+- **Home (`~`)**: Your personal directory
+- **Working directory**: The directory you are currently "standing in". `pwd` tells you what it is.
+
+---
+
+[The Linux File Hierarchy Structure (LFHS) A.K.A. the Linux directory :](https://www.linuxtrainingacademy.com/linux-directory-structure-and-file-system-hierarchy/)
+
+
+![image](linuxdir2.png?)
+
+| Directory | Purpose                                         |
+| --------- | ----------------------------------------------- |
+| `/`       | Root 
+| `/bin`    | Essential command binaries                      |
+| `/sbin`   | System administration binaries                  |
+| `/etc`    | Configuration files                             |
+| `/home or /Users`   | User home directories                           |
+| `/var`    | Variable data like logs                         |
+| `/usr`    | Secondary hierarchy for user-installed software |
+
+---
+
+Open your terminal:
+
+![image](zshell.png?)
+
+
+### Commands: Navigate and Explore
+```bash
+pwd                # Print working directory - where am I right now?
+cd ~               # Change directory - Ensure you are in your home directory
+pwd                # Verify location
+cd ../..           # Move up two levels
+pwd                # Where am I now?
+ls                 # List contents - this is the root of the tree in the picture above
+cd ~               # Go back to home
+cd ../../etc       # Navigate to /etc using relative path
+pwd                # Verify location
+ls
+cat passwd         # View file contents
+cd /etc            # Same place, but using an absolute path this time
+ls -l              # Detailed listing
+cd ~               # Return home
+pwd                # Verify where you are once more
+```
+**Tip:** Use `<Tab>` for path autocompletion.
+
+Q: How could you read the passwd file in the /etc directory without having to navigate to the /etc directory?
+
+> **The one habit to take away from this module:** when a command fails and you don't know why, run `pwd` first. Nine times out of ten you are not in the directory you think you are in.
+
+> End of module when `pwd` prints your home directory
+
+---
+
+## Module 2: Make Your Working Directory (and Learn to Get Back to It)
+
+### Concept Overview
+Everything in Linux is a file, and files live in directories. For the rest of these labs you will work out of one directory. Your Dockerfile goes there, your application files go there, anything you clone down from GitHub goes there. The commands in those labs expect you to be standing in that directory when you run them.
+
+It's the same/similar file directory everywhere:
+
+![image](filesystems-allthewaydown2.png?)
+
+> Note: A CI pipeline is a Linux server, running a CI program/service. A firewall is a Linux server, running a firewall program/service. A Mac laptop is a Linux"ish" server, running many programs/services. A production k8s cluster manages containers, most of which are mini-Linux servers, ideally running only one program each (micro-services).
+
+### Commands: Create the directory
+```bash
+cd ~                          # Start from home
+mkdir chainguard-app-building # Make a new directory
+ls -l chainguard-app-building # Verify your new folder is created
+cd chainguard-app-building    # Step into it
+pwd                           # Confirm you are in it
+```
+
+### Commands: Lose your place, then find it again
+Here is what will happen to you at some point: you'll stop midway through a lab, come back later, open a fresh terminal, and the commands won't work. Lets do that on purpose.
+
+```bash
+# Close this terminal window completely, then open a new one.
+
+pwd                           # Notice: a new terminal always drops you in your home directory
+ls                            # Your folder is still there, you're just not in it
+
+cd ~/chainguard-app-building  # This is the command that gets you back. Memorize it.
+pwd                           # Confirm you are back in your working directory
+```
+
+> Note: Every lab that follows this one starts with that same `cd ~/chainguard-app-building` line. It's not filler. Run it.
+
+### Commands: Pick your MacGuffin
+One more thing before we move on. The later labs name things after you: a cluster, a DNS name, a CI project. They all read that name from a variable called `MACGUFFIN`. Pick a short, lowercase, letters-only nickname (your first name, your dog, whatever) and lets make it permanent right now so you never have to think about it again.
+
+```bash
+# Set it for this terminal window only, and prove it's there
+export MACGUFFIN=linky      # <-- change linky to your own MacGuffin (could be your name or anything)
+echo $MACGUFFIN
+
+# Now make it permanent. Your shell runs a hidden file called ~/.zshrc every time a new terminal opens.
+# First, back it up. You'll thank yourself later.
+cp ~/.zshrc ~/.zshrc.bak
+
+# Add your variable to the end of the file
+echo 'export MACGUFFIN=linky' >> ~/.zshrc      # <-- same MacGuffin as above
+
+# Load the change into this terminal
+source ~/.zshrc
+
+# Prove it stuck
+echo $MACGUFFIN
+```
+
+> Note: `export` by itself only lasts until you close the terminal. The line in `~/.zshrc` is what makes it survive. If you ever open a new terminal and `echo $MACGUFFIN` prints nothing, that line is missing.
+
+> End of module when `pwd` prints `/Users/<your_user_name>/chainguard-app-building` AND `echo $MACGUFFIN` prints your MacGuffin
+
+---
+
+## Module 3: Make sure chainctl is installed and authenticated (and Docker is too)
+
+### Concept Overview
+
+`chainctl` is Chainguard's CLI. It's how you (and your customers) log in to the Chainguard platform from the command line, and the later labs need you to already be logged in. Lets make sure that's true before we go any further.
+
+You probably already installed chainctl on your work laptop using `brew`. If not, this installs it. If so, it makes sure you're on the latest version.
+
+> **Prerequisite:** The last part of this module pulls a container image, so you need OrbStack installed and running. It's in your Okta tiles. OrbStack replaces Docker Desktop and understands the same `docker` commands, so everything below (and in the later labs) just says `docker`.
+
+### Commands: Install
+```bash
+# Make sure you are in your working directory (see Module 2)
+cd ~/chainguard-app-building
+pwd
+
+# Install chainctl (or upgrade it if it's already there)
+brew install chainctl
+
+# Confirm it's installed and the terminal can find it
+chainctl version
+```
+
+Q: You ran `chainctl` from your working directory, but the binary wasn't downloaded there. How did the terminal know where to find it? (Hint: `echo $PATH`. Extra Credit 3 is all about this.)
+
+### Commands: Authenticate chainctl
+```bash
+# Log in to the Chainguard platform. This opens a browser window, sign in with your Chainguard account.
+chainctl auth login
+
+# Verify you are logged in. This shows who you are and when your token expires.
+chainctl auth status
+
+# See which Chainguard organizations you belong to. You'll need one of these names in a second
+chainctl iam organizations list
+```
+
+> Note: If `chainctl auth login` looks like it's hanging, check for a browser tab that opened in the background, or look in the terminal for a URL to click.
+
+### Commands: Authenticate Docker
+Logging in to chainctl is only half of it. `docker` has no idea chainctl exists. If you tried to `docker pull` a private Chainguard image right now, it would fail with an auth error. This next command fixes that by adding one entry to Docker's config file (`~/.docker/config.json`) that says "for anything at cgr.dev, ask chainctl for the credentials."
+
+```bash
+# Tell Docker to use chainctl as its credential helper for cgr.dev
+chainctl auth configure-docker
+
+# Look at what it actually changed. You should see "cgr.dev": "cgr" under credHelpers
+cat ~/.docker/config.json
+
+# Prove it works end to end. Replace <your-org> with one of the names from 'chainctl iam organizations list'
+# First, see what images that org has access to
+chainctl images repos list --parent <your-org>
+
+# Then pull one of them. Pick any repo name from that list
+docker pull cgr.dev/<your-org>/<repo-name>:latest
+
+# Confirm it's on your laptop now
+docker images
+```
+
+> Note: That pull only worked because of the credential helper. A customer who installs chainctl, logs in, and skips `configure-docker` gets an `unauthorized` error on their very first `docker pull` from cgr.dev. It's one of the most common first-day tickets. Good thing to recognize on sight.
+
+> Note: If you can't get authenticated, don't burn an hour on it. Post what you see in the Guardians channel and we'll troubleshoot it async.
+
+> End of module (and end of the lab!) when `chainctl auth status` shows you are logged in AND `docker pull` of a Chainguard image succeeds
+
+---
+
+## Shortcuts & Command History
+
+### Terminal Tips & Tricks
+
+```bash
+cd ~/chai<Tab>     # Tab to autocomplete
+Ctrl + R           # Search history
+!!                 # Re-run last command
+!$                 # Use last argument of previous command
+sudo               # Raise privileges of User before executing command 
+```
+
+---
+
+## Extra Credit
+
+Optional. Worth doing if you have the time, none of it is required for the next lab.
+
+<details>
+<summary><strong>Extra Credit 1 - File Operations, Permissions & Variables</strong></summary>
+
+### Concept Overview
+Being able to create, view, modify, and run files is a core part of working in a Linux environment. This section combines file operations with file permissions and environment variables to keep things practical and task-based.
+
+### Commands: Creating and Managing Files
+```bash
+# Change your user location to your directory
+cd ~/chainguard-app-building 
+
+# Try the 'echo' command
+echo Hello world
+
+# Create a simple script file with a bash command inside
+echo '#!/bin/bash' > greet.sh
+
+# Verify the existence of the new file you just created
+ls
+
+# Verify its contents
+cat greet.sh
+
+# now add more
+echo 'echo "Hello world"' >> greet.sh
+
+# Verify the new addition
+# NOTE: Try the Up Arrow at the terminal prompt to bring up the previos 'cat' command
+cat greet.sh
+
+# View and modify permissions
+ls -l greet.sh
+chmod +x greet.sh
+# View permissions again, do you see 'Xs' next to the greet.sh file?
+ls -l
+
+# Run the script
+./greet.sh
+
+# Environment variables. The OS sets some of these for you...
+echo $USER
+
+# ...and you set one yourself back in Module 2
+echo $MACGUFFIN
+
+# Review all current environment variables in your OS:
+env
+# Is your custom variable listed there?
+
+# Put a variable in your greet.sh script
+echo 'echo " And also hello $MACGUFFIN", aka $USER' >> greet.sh
+
+# Run the greet.sh script again
+./greet.sh
+# Did the message change?
+
+
+# Where did MACGUFFIN come from? List the contents of ~, this time lets include hidden files
+ls -a ~
+# There should be a file called .zshrc (hidden files start with "."), and the .zshrc.bak you made in Module 2
+
+# View contents of .zshrc. Your MACGUFFIN line should be at the bottom
+cat ~/.zshrc
+```
+
+> Note: Your terminal should have printed a message like this:
+
+> "Hello world"
+> "And hello $MACGUFFIN, aka $USER"
+
+> If so you are done with this section
+
+</details>
+
+<details>
+<summary><strong>Extra Credit 2 - turn your script into a binary</strong></summary>
+
+Requires Extra Credit 1.
+
+```bash
+# Make sure you are in your working directory
+cd ~/chainguard-app-building
+pwd
+
+# Install a program that turns .sh text files into binaries
+brew install shc
+
+# Turn greet.sh into a binary
+shc -f greet.sh
+
+# Compare details of the text file vs the binary
+# Review the binary contents
+cat greet.sh.x 
+
+# Compare to the shell file contents
+cat greet.sh
+
+# Compare file metadata (including file size)
+ls -lh greet*
+
+# Run the binary
+./greet.sh.x
+```
+
+> Note: Leave `greet.sh.x` right where it is. We need it for Extra Credit 3.
+
+</details>
+
+<details>
+<summary><strong>Extra Credit 3 - $PATH, or how the terminal finds your commands</strong></summary>
+
+Requires Extra Credit 2.
+
+### Concept Overview
+
+Here is a real question from a Chainguard rep:
+
+![image](Dale-Paths-Convo.png?)
+
+A prospect installed a tool, the binary landed on disk in `/usr/bin`, and the terminal still said `command not found`. This comes up with customers all the time, and the answer is always the same variable: `$PATH`.
+
+When you type a command, the shell does not search your whole computer for it. It only looks in a short list of directories. That list is `$PATH`. If the binary is in one of those directories, you can run it by name from anywhere. If it isn't, you have to tell the shell exactly where the file is (that's what the `./` in `./greet.sh.x` does: "the one right here, in this directory").
+
+That's why `brew install chainctl` works from any directory. `brew` drops the binary into a directory that is already on your `$PATH`.
+
+### Commands: See the list
+```bash
+# Print the list. Directories are separated by colons
+echo $PATH
+
+# Same list, one directory per line, easier to read
+echo $PATH | tr ':' '\n'
+
+# Ask the shell where it found chainctl. It will be one of the directories above
+which chainctl
+```
+
+Q: Do you recognize any of those directories from the LFHS table in Module 1?
+
+### Two ways to make a command findable
+
+Now that you know `$PATH` is just a list, there are exactly two ways to get the shell to find a new command:
+
+1. **Move the binary into a directory that is already on the list.** This is what `brew` does for you. You don't touch `$PATH` at all.
+2. **Add the binary's directory to the list.** The binary stays where it is, `$PATH` gets one entry longer.
+
+Both work. You'll do both. Way 1 is what package managers do, Way 2 is what you do when you can't (or don't want to) move the file.
+
+### Commands: Way 1 - move the binary onto the path
+```bash
+# Back to your working directory
+cd ~/chainguard-app-building
+pwd
+
+# This works, because you told the shell exactly where the file is
+./greet.sh.x
+
+# This does not. Why not?
+greet.sh.x
+
+# Prove it: the shell can't find it
+which greet.sh.x
+
+# Move the binary into a directory that IS on the path, and give it a friendlier name while we're at it
+# (sudo is needed because /usr/local/bin is owned by the system, not by you)
+sudo mv greet.sh.x /usr/local/bin/greet
+
+# Now the shell can find it
+which greet
+
+# Run it by name, from your working directory
+greet
+
+# Run it by name from somewhere completely different
+cd ~
+greet
+
+# Head back
+cd ~/chainguard-app-building
+
+# Notice: $PATH did not change. Same list as before. You moved the file to the list, not the list to the file
+echo $PATH | tr ':' '\n'
+```
+
+> Note: `./greet.sh.x` is also gone from your working directory now. Run `ls` to confirm. The file moved, it was not copied.
+
+### Commands: Way 2 - add a directory to the path
+```bash
+# Make a bin folder inside your working directory. This is a common convention for "binaries live here"
+mkdir -p ~/chainguard-app-building/bin
+
+# Put a copy of the greet binary in it, under a new name so we can tell them apart
+cp /usr/local/bin/greet ~/chainguard-app-building/bin/hello
+
+# Not found, because ~/chainguard-app-building/bin is not on the list
+hello
+which hello
+
+# Add it to the list. We're appending to the existing $PATH, not replacing it
+export PATH="$PATH:$HOME/chainguard-app-building/bin"
+
+# Look at the list again. Your folder should be the last line
+echo $PATH | tr ':' '\n'
+
+# Now the shell can find it
+which hello
+hello
+
+# From somewhere else too
+cd ~
+hello
+cd ~/chainguard-app-building
+```
+
+Q: Why did we write `"$PATH:$HOME/..."` instead of just `"$HOME/..."`? What would have happened to `chainctl` and `greet` if we had left `$PATH` out?
+
+That `export` only lives as long as this terminal window. Same problem as `MACGUFFIN` in Module 2, same fix:
+
+```bash
+# Make it persistent
+echo 'export PATH="$PATH:$HOME/chainguard-app-building/bin"' >> ~/.zshrc
+
+# Activate the change
+source ~/.zshrc
+
+# Close this terminal window completely, open a new one, and run:
+hello
+# If it still works, the change stuck
+```
+
+> Note: That line in `~/.zshrc` is permanent until you remove it. It's harmless, but if you ever want it gone, open `~/.zshrc` in a text editor (`open -a TextEdit ~/.zshrc`), delete the `export PATH=...` line, and `source ~/.zshrc`. Don't just copy `~/.zshrc.bak` back over it. That backup was taken before you added `MACGUFFIN` in Module 2, and the later labs need `MACGUFFIN`. The `.bak` is your safety net if you ever mangle the file, not your undo button for one line.
+
+### What this means for your customers
+
+When a customer says "I installed it but the command isn't found", you now know the three questions to ask:
+
+1. Where did the install actually put the binary? (`ls -l` on the directory, or the install tool's output)
+2. Is that directory on their `$PATH`? (`echo $PATH`)
+3. If not, pick a way: move the binary into a directory that is on the path (Way 1), or add its directory to `$PATH` in their shell config (Way 2). You've now done both
+
+> End of section
+</details>
+
+---
+
+## Appendix: Key Linux Terms
+
+- **Terminal**: Interface for typing commands
+- **Shell**: Command interpreter (e.g., Bash, Zsh)
+- **Prompt**: Where you type
+- **Working directory**: Where you are. `pwd` prints it, `cd` changes it
+- **$PATH**: The list of directories the shell searches when you type a command
+- **Root**: Admin user and/or top-level directory
+- **Service (daemon)**: Background process
+- **Package manager (OS)**: `apt`, `apk`
+- **Package manager (app)**: `npm`, `pip`
+
+<details>
+<summary><strong>(Open Me) Suggested Questions for Further Study</strong></summary>
+
+Context: I am a technical client facing Chainguard rep who is new to Linux, answer the below questions with this in mind
+- What's the difference between OS-level and app-level package managers?
+- How does Chainguard address application dependencies vs OS dependencies?
+- What does the `$PATH` variable do?
+- What is a binary file and how is it different from a normal text file?
+- What is the difference between a relative path and an absolute path?
+
+</details>
+
+---
+
+| Next Lab: [GitHub](/labs/01_github) |
+|:-----------------------------------:|

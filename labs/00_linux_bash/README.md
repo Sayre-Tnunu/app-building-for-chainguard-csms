@@ -339,11 +339,11 @@ Requires Extra Credit 2.
 
 ### Concept Overview
 
-Here is a real question from a Chainguard rep:
+Here is a question that comes up with customers all the time, in one form or another:
 
-![image](Dale-Paths-Convo.png?)
+> "I installed yarn in the node image and the binary is sitting right there in `/usr/bin`, but when I run `yarn` the terminal says `command not found`. Why?"
 
-A prospect installed a tool, the binary landed on disk in `/usr/bin`, and the terminal still said `command not found`. This comes up with customers all the time, and the answer is always the same variable: `$PATH`.
+The tool is installed. The file is on disk. The terminal still can't find it. The answer is always the same variable: `$PATH`.
 
 When you type a command, the shell does not search your whole computer for it. It only looks in a short list of directories. That list is `$PATH`. If the binary is in one of those directories, you can run it by name from anywhere. If it isn't, you have to tell the shell exactly where the file is (that's what the `./` in `./greet.sh.x` does: "the one right here, in this directory").
 

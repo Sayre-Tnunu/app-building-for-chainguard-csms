@@ -146,13 +146,23 @@ echo $MACGUFFIN
 
 You probably already installed chainctl on your work laptop using `brew`. If not, this installs it. If so, it makes sure you're on the latest version.
 
-> **Prerequisite:** The last part of this module pulls a container image, so you need OrbStack installed and running. It's in your Okta tiles. OrbStack replaces Docker Desktop and understands the same `docker` commands, so everything below (and in the later labs) just says `docker`.
+> **Prerequisite 1:** `brew` (Homebrew) does not come with macOS. A fresh Mac doesn't have it. Most Chainguard laptops already do, so the check below is quick, but if `brew` says `command not found` you install Homebrew first. It's a one-time thing.
+
+> **Prerequisite 2:** The last part of this module pulls a container image, so you need OrbStack installed and running. It's in your Okta tiles. OrbStack replaces Docker Desktop and understands the same `docker` commands, so everything below (and in the later labs) just says `docker`.
 
 ### Commands: Install
 ```bash
 # Make sure you are in your working directory (see Module 2)
 cd ~/chainguard-app-building
 pwd
+
+# Check that Homebrew is there at all
+brew --version
+
+# Only if that said "command not found": install Homebrew (one time).
+# It asks for your Mac password (sudo), then for RETURN to confirm, then takes a minute.
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+# When it says "Installation successful!", open a NEW terminal window and try `brew --version` again.
 
 # Install chainctl (or upgrade it if it's already there)
 brew install chainctl
@@ -162,6 +172,8 @@ chainctl version
 ```
 
 Q: You ran `chainctl` from your working directory, but the binary wasn't downloaded there. How did the terminal know where to find it? (Hint: `echo $PATH`. Extra Credit 3 is all about this.)
+
+Q: If you had to install Homebrew, why did you need a new terminal window before `brew` would work? (Same hint. Same extra credit.)
 
 ### Commands: Authenticate chainctl
 ```bash
@@ -348,6 +360,17 @@ The tool is installed. The file is on disk. The terminal still can't find it. Th
 When you type a command, the shell does not search your whole computer for it. It only looks in a short list of directories. That list is `$PATH`. If the binary is in one of those directories, you can run it by name from anywhere. If it isn't, you have to tell the shell exactly where the file is (that's what the `./` in `./greet.sh.x` does: "the one right here, in this directory").
 
 That's why `brew install chainctl` works from any directory. `brew` drops the binary into a directory that is already on your `$PATH`.
+
+It's also why a fresh Homebrew install needs a new terminal window before `brew` works. On an Apple Silicon Mac, Homebrew lives in `/opt/homebrew/bin`, and that directory is not on `$PATH` out of the box. Look back at the installer output: one of the things it installed was a one-line file, `/etc/paths.d/homebrew`. Every time a new terminal starts, macOS reads `/etc/paths` and every file in `/etc/paths.d/` and builds your starting `$PATH` from them. Your existing terminal window built its `$PATH` before that file existed, so in that window `brew` is installed and sitting on disk but the shell can't find it. Exactly the yarn problem above. (Older installers did this a different way, by asking you to add `eval "$(/opt/homebrew/bin/brew shellenv)"` to `~/.zprofile`. If you installed Homebrew a while ago you'll probably find that line there.)
+
+```bash
+# Where macOS gets the starting $PATH for every new terminal
+cat /etc/paths
+ls /etc/paths.d
+cat /etc/paths.d/homebrew
+```
+
+Q: `/etc` again. Which row of the LFHS table in Module 1 did you expect that to be in?
 
 ### Commands: See the list
 ```bash

@@ -352,7 +352,7 @@ ls -lh greet*
 </details>
 
 <details>
-<summary><strong>Extra Credit 3 - $PATH: Turn your program into a command</strong></summary>
+<summary><strong>Extra Credit 3 - $PATH: Turn your binary into a command</strong></summary>
 
 Requires Extra Credit 2.
 
@@ -477,19 +477,19 @@ hello
 
 > Note: That line in `~/.zshrc` is permanent until you remove it. It's harmless, but if you ever want it gone, open `~/.zshrc` in a text editor (`open -a TextEdit ~/.zshrc`), delete the `export PATH=...` line, and `source ~/.zshrc`. Don't just copy `~/.zshrc.bak` back over it. That backup was taken before you added `MACGUFFIN` in Module 2, and the later labs need `MACGUFFIN`. The `.bak` is your safety net if you ever mangle the file, not your undo button for one line.
 
-### What this means for your customers
+### What this means for clients
 
-When a customer says "I installed it but the command isn't found", you now know the three questions to ask:
+When a customer says "I installed it but the command isn't found", 3 questions to ask:
 
 1. Where did the install actually put the binary? (`ls -l` on the directory, or the install tool's output)
 2. Is that directory on their `$PATH`? (`echo $PATH`)
-3. If not, pick a way: move the binary into a directory that is on the path (Way 1), or add its directory to `$PATH` in their shell config (Way 2). You've now done both
+3. If not: Move the binary into a directory that is on the path (Way 1)
 
 > End of section
 </details>
 
 <details>
-<summary><strong>Extra Credit 4 - Package your binary for portability and automated installation</strong></summary>
+<summary><strong>Extra Credit 4 - Package your binary, for portability and automated installation</strong></summary>
 
 Requires Extra Credit 3.
 

@@ -327,10 +327,12 @@ brew install shc
 shc -f greet.sh
 
 # Compare details of the text file vs the binary
-# Review the binary contents
+# Review the binary contents. This will look like garbage, and that's the point. shc scrambled your
+# script and wrapped it inside a small compiled program. When you run greet.sh.x, it unscrambles the
+# script itself and hands it to bash. shc is not needed after this step, but bash still is
 cat greet.sh.x 
 
-# Compare to the shell file contents
+# Compare to the shell file contents. Still plain text, exactly what you typed
 cat greet.sh
 
 # Compare file metadata (including file size)
@@ -361,16 +363,7 @@ When you type a command, the shell does not search your whole computer for it. I
 
 That's why `brew install chainctl` works from any directory. `brew` drops the binary into a directory that is already on your `$PATH`.
 
-It's also why a fresh Homebrew install needs a new terminal window before `brew` works. On an Apple Silicon Mac, Homebrew lives in `/opt/homebrew/bin`, and that directory is not on `$PATH` out of the box. Look back at the installer output: one of the things it installed was a one-line file, `/etc/paths.d/homebrew`. Every time a new terminal starts, macOS reads `/etc/paths` and every file in `/etc/paths.d/` and builds your starting `$PATH` from them. Your existing terminal window built its `$PATH` before that file existed, so in that window `brew` is installed and sitting on disk but the shell can't find it. Exactly the yarn problem above. (Older installers did this a different way, by asking you to add `eval "$(/opt/homebrew/bin/brew shellenv)"` to `~/.zprofile`. If you installed Homebrew a while ago you'll probably find that line there.)
-
-```bash
-# Where macOS gets the starting $PATH for every new terminal
-cat /etc/paths
-ls /etc/paths.d
-cat /etc/paths.d/homebrew
-```
-
-Q: `/etc` again. Which row of the LFHS table in Module 1 did you expect that to be in?
+It's also why a fresh Homebrew install needs a new terminal window before `brew` works. Homebrew lives in `/opt/homebrew/bin`, which isn't on `$PATH` out of the box. The installer wrote a one-line file into `/etc/paths.d/` that macOS reads when a new terminal starts. Your old window built its `$PATH` before that file existed, so it can't find `brew`. Exactly the yarn problem above. (Older installers did this a different way, by asking you to add `eval "$(/opt/homebrew/bin/brew shellenv)"` to `~/.zprofile`. If you installed Homebrew a while ago you'll probably find that line there.)
 
 ### Commands: See the list
 ```bash

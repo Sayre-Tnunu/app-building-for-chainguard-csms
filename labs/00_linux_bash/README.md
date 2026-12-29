@@ -335,11 +335,13 @@ cat greet.sh.x
 # Compare to the shell file contents. Still plain text, exactly what you typed
 cat greet.sh
 
-# Compare file metadata (including file size)
-ls -lh greet*
-
-# Run the binary
+# Run the binary (runs just the same as the script version)
 ./greet.sh.x
+
+# Compare file metadata (including file size). You'll see three files. greet.sh is your script,
+# greet.sh.x is the binary you just ran, and greet.sh.x.c is the C source code shc generated and then
+# compiled to make the binary. The .c file is a leftover from the build and you can ignore or delete it
+ls -lh greet*
 ```
 
 > Note: Leave `greet.sh.x` right where it is. We need it for Extra Credit 3.
@@ -483,6 +485,136 @@ When a customer says "I installed it but the command isn't found", you now know 
 > End of section
 </details>
 
+<details>
+<summary><strong>Extra Credit 4 - turn your binary into a package</strong></summary>
+
+Requires Extra Credit 3.
+
+### Concept Overview
+
+Three words that get mixed up constantly, and that you'll hear in every customer call:
+
+- A **binary** is one file of compiled code that you run. `greet` is a binary. So is `chainctl`.
+- A **library** is compiled code that other programs call. You never run it directly. glibc is the famous one.
+- A **package** is the box the binary (or library) ships in. It holds the files plus a label: name, version, what it needs. A package manager reads the label so it can install, upgrade, and remove the contents cleanly.
+
+In Module 3, `brew install chainctl` downloaded a package and dropped a binary onto your `$PATH`. In this section you build the other side of that: your own tiny package for `greet`, installed and uninstalled with `brew`.
+
+Why bother, when `greet` already runs? Because a loose binary has no label. Nothing knows its version, nothing knows it needs bash, nothing can uninstall it except you remembering where you put it. And a CVE scanner looking at a container image reads the package database, not loose files. A binary somebody copied in by hand is invisible to it. "Was it installed as a package or copied in?" is one of the most useful questions you can ask a customer who is confused by a scan result.
+
+A Homebrew package is two things: an archive of the files, and a short recipe called a **formula** that says where the archive is, what its checksum should be, and where the files go.
+
+### Commands: Pack the binary into an archive
+```bash
+# Make sure you are in your working directory
+cd ~/chainguard-app-building
+pwd
+
+# A package starts as an archive of the files to install. Ours is one file, the greet binary from Way 1
+tar -czf greet-1.0.0.tar.gz -C /usr/local/bin greet
+
+# Look inside without unpacking it
+tar -tzf greet-1.0.0.tar.gz
+
+# Every package carries a checksum so the installer can prove the download wasn't tampered with
+shasum -a 256 greet-1.0.0.tar.gz
+```
+
+### Commands: Write the recipe (a Homebrew formula)
+
+A formula is a short Ruby file. You don't need to know Ruby, just read it top to bottom: description, where the archive is, what its checksum is, and one line saying "put `greet` in the bin folder."
+
+The `cat > greet.rb <<EOF` trick writes everything up to the closing `EOF` into the file. `$HOME` and the `$(shasum ...)` part get filled in with real values as the file is written.
+
+```bash
+cat > greet.rb <<EOF
+class Greet < Formula
+  desc "Says hello to your MacGuffin"
+  homepage "https://github.com/Sayre-Tnunu/app-building-for-chainguard-csms"
+  url "file://$HOME/chainguard-app-building/greet-1.0.0.tar.gz"
+  version "1.0.0"
+  sha256 "$(shasum -a 256 greet-1.0.0.tar.gz | cut -d' ' -f1)"
+
+  def install
+    # "Put greet in the bin folder." Homebrew decides where that folder is, not you
+    bin.install "greet"
+  end
+end
+EOF
+
+# Read it back. The url line should show your real home directory and the sha256 line the real checksum
+cat greet.rb
+```
+
+### Commands: Give Homebrew a place to find it (a tap)
+
+Homebrew only installs from a **tap**, which is a folder of formulas. `brew install chainctl` used the main one. You'll make an empty local one.
+
+```bash
+# Make a local tap. It prints a lot about pull requests and CI. Ignore all of it
+brew tap-new --no-git lab00/tools
+
+# Put the recipe in the tap's Formula folder
+mkdir -p "$(brew --repository lab00/tools)/Formula"
+cp greet.rb "$(brew --repository lab00/tools)/Formula/greet.rb"
+
+# This is where the recipe lives now. On an Apple Silicon Mac it's /opt/homebrew/Library/Taps/lab00/homebrew-tools/Formula/greet.rb
+ls "$(brew --repository lab00/tools)/Formula"
+```
+
+### Commands: Remove the hand-placed copy, then install the package
+```bash
+# In Way 1 you moved greet into /usr/local/bin by hand. Nothing tracks that file, so nothing can
+# uninstall it except you. Remove it now so the packaged one is the only greet
+sudo rm /usr/local/bin/greet
+
+# Gone
+which greet
+
+# Install your package, exactly the way you installed chainctl in Module 3.
+# (Homebrew may pause to update itself first. That's normal.)
+brew install lab00/tools/greet
+
+# Homebrew put it on your $PATH for you. That's Way 1 from Extra Credit 3, done by the package manager.
+# Notice it is NOT /usr/local/bin this time. Homebrew's bin folder is /opt/homebrew/bin on Apple Silicon
+which greet
+
+# And that file is only a shortcut (a symlink). The real binary is in Homebrew's "Cellar", one folder per package and version
+ls -l /opt/homebrew/bin/greet
+
+greet
+
+# The package manager knows exactly what it installed, where, and which version
+brew list greet
+brew info greet
+```
+
+Q: One of the files `brew list greet` printed is `sbom.spdx.json`. Homebrew wrote a software bill of materials for your one-file package without being asked. Open it with `cat`. Can you find the checksum you computed earlier? Every Chainguard image ships with SBOMs like this one, and this is how scanners know what's inside without guessing.
+
+### Commands: Uninstall, the clean way
+```bash
+# Ask first. Homebrew lists exactly what it would remove
+brew uninstall --dry-run greet
+
+# Do it
+brew uninstall greet
+
+# Gone again, and nothing else on your machine was touched
+which greet
+
+# Clean up the tap too
+brew untap lab00/tools
+```
+
+> Note: The dry run might also list other packages under "Would autoremove". Those are leftover dependencies that nothing on your machine uses anymore, and Homebrew tidies them up at the same time. That's fine. If it names something you installed on purpose, `brew install <name>` brings it back and marks it as wanted so it stays.
+
+### What this means for your customers
+
+Chainguard images are built this exact way, with different tools. melange reads a YAML recipe (the formula), builds the files, and produces an apk package with a name, a version, a checksum, and an SBOM. apko then assembles images out of those packages. When a scanner reports a CVE in an image, it's reporting on a package, and the fix is a new package version. When a customer says "the scanner missed something" or "it flagged a file I never run", the first question is the one from this section: was it installed as a package, or copied in?
+
+> End of section
+</details>
+
 ---
 
 ## Appendix: Key Linux Terms
@@ -492,6 +624,9 @@ When a customer says "I installed it but the command isn't found", you now know 
 - **Prompt**: Where you type
 - **Working directory**: Where you are. `pwd` prints it, `cd` changes it
 - **$PATH**: The list of directories the shell searches when you type a command
+- **Binary**: One file of compiled code that you run, like `chainctl`
+- **Library**: Compiled code that programs call but you never run directly, like glibc
+- **Package**: The box a binary or library ships in, with a name, version, and dependencies, so a package manager can install and remove it cleanly
 - **Root**: Admin user and/or top-level directory
 - **Service (daemon)**: Background process
 - **Package manager (OS)**: `apt`, `apk`

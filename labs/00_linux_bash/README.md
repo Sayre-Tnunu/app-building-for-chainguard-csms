@@ -231,7 +231,8 @@ sudo               # Raise privileges of User before executing command
 
 ---
 
-## Extra Credit
+## Extra Credit: Make an app, turn it into a bionary, then turn it into a package
+
 
 Optional. Worth doing if you have the time, none of it is required for the next lab.
 

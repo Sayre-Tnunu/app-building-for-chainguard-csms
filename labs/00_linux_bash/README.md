@@ -518,11 +518,17 @@ tar -tzf greet-1.0.0.tar.gz
 
 # Every package carries a checksum so the installer can prove the download wasn't tampered with
 shasum -a 256 greet-1.0.0.tar.gz
+
+# Last question before writing the recipe: what does greet need to run? Remember what's inside the
+# binary: your script, scrambled. The script's first line names the program that has to run it
+head -1 greet.sh
 ```
+
+So `greet` needs `bash`. That is a **dependency**: anything that has to be on the machine already for your program to work. You can't see it by looking at the binary, since shc scrambled the script, which is exactly why a package writes its dependencies on the label. The package manager reads the label and installs them first. macOS ships bash, but you'll declare it in the recipe anyway so you can watch Homebrew act on it.
 
 ### Commands: Write the recipe (a Homebrew formula)
 
-A formula is a short Ruby file. You don't need to know Ruby, just read it top to bottom: description, where the archive is, what its checksum is, and one line saying "put `greet` in the bin folder."
+A formula is a short Ruby file. You don't need to know Ruby, just read it top to bottom: description, where the archive is, what its checksum is, what it depends on, and one line saying "put `greet` in the bin folder."
 
 The `cat > greet.rb <<EOF` trick writes everything up to the closing `EOF` into the file. `$HOME` and the `$(shasum ...)` part get filled in with real values as the file is written.
 
@@ -534,6 +540,9 @@ class Greet < Formula
   url "file://$HOME/chainguard-app-building/greet-1.0.0.tar.gz"
   version "1.0.0"
   sha256 "$(shasum -a 256 greet-1.0.0.tar.gz | cut -d' ' -f1)"
+
+  # What greet needs to run. This is the dependency you found with head -1
+  depends_on "bash"
 
   def install
     # "Put greet in the bin folder." Homebrew decides where that folder is, not you
@@ -554,12 +563,19 @@ Homebrew only installs from a **tap**, which is a folder of formulas. `brew inst
 # Make a local tap. It prints a lot about pull requests and CI. Ignore all of it
 brew tap-new --no-git lab00/tools
 
+# Homebrew refuses to read recipes from a tap it doesn't know. Vouch for yours. You wrote it, so it's safe
+brew trust lab00/tools
+
 # Put the recipe in the tap's Formula folder
 mkdir -p "$(brew --repository lab00/tools)/Formula"
 cp greet.rb "$(brew --repository lab00/tools)/Formula/greet.rb"
 
 # This is where the recipe lives now. On an Apple Silicon Mac it's /opt/homebrew/Library/Taps/lab00/homebrew-tools/Formula/greet.rb
 ls "$(brew --repository lab00/tools)/Formula"
+
+# Ask Homebrew what greet needs, before installing anything. bash is on the list, and so is everything
+# bash itself needs. Dependencies have dependencies
+brew deps lab00/tools/greet
 ```
 
 ### Commands: Remove the hand-placed copy, then install the package
@@ -573,6 +589,7 @@ which greet
 
 # Install your package, exactly the way you installed chainctl in Module 3.
 # (Homebrew may pause to update itself first. That's normal.)
+# Watch the output: it installs the dependencies first (bash, and what bash needs), then greet
 brew install lab00/tools/greet
 
 # Homebrew put it on your $PATH for you. That's Way 1 from Extra Credit 3, done by the package manager.
@@ -584,7 +601,8 @@ ls -l /opt/homebrew/bin/greet
 
 greet
 
-# The package manager knows exactly what it installed, where, and which version
+# The package manager knows exactly what it installed, where, and which version.
+# In the brew info output, find the Dependencies section. It says Required: bash
 brew list greet
 brew info greet
 ```
@@ -606,11 +624,34 @@ which greet
 brew untap lab00/tools
 ```
 
-> Note: The dry run might also list other packages under "Would autoremove". Those are leftover dependencies that nothing on your machine uses anymore, and Homebrew tidies them up at the same time. That's fine. If it names something you installed on purpose, `brew install <name>` brings it back and marks it as wanted so it stays.
+> Note: The dry run also lists `bash` (and `ncurses`, which bash needs) under "Would autoremove". Homebrew installed those only because `greet` asked for them, nothing else uses them, so it tidies them up when `greet` goes. That's the Homebrew copy of bash, not the one macOS ships at `/bin/bash`, which stays put. If the list ever names something you installed on purpose, `brew install <name>` brings it back and marks it as wanted so it stays.
 
 ### What this means for your customers
 
 Chainguard images are built this exact way, with different tools. melange reads a YAML recipe (the formula), builds the files, and produces an apk package with a name, a version, a checksum, and an SBOM. apko then assembles images out of those packages. When a scanner reports a CVE in an image, it's reporting on a package, and the fix is a new package version. When a customer says "the scanner missed something" or "it flagged a file I never run", the first question is the one from this section: was it installed as a package, or copied in?
+
+### The same three pieces, everywhere
+
+Every ecosystem you'll meet at a customer has the same shape as what you just built: a package manager, a label file that names the thing and lists its dependencies, and a package file that the manager downloads and unpacks. Only the names change. OS-level managers install things for the whole machine (or the whole container image). Language-level managers install things for one program.
+
+| Package manager | Level | Used with | Manifest file (the label you write) | The package file |
+|---|---|---|---|---|
+| `brew` (Homebrew) | OS | macOS | formula (`greet.rb`) | `.tar.gz` (a prebuilt one is a "bottle", `.bottle.tar.gz`) |
+| `apk` | OS | Alpine, Wolfi, Chainguard images | melange YAML | `.apk` |
+| `apt` / `dpkg` | OS | Debian, Ubuntu | `debian/control` | `.deb` |
+| `dnf` / `yum` / `rpm` | OS | Fedora, RHEL, Amazon Linux | `.spec` file | `.rpm` |
+| `pip` | Language | Python | `pyproject.toml` (or `requirements.txt`) | wheel (`.whl`) |
+| `mvn` (Maven) | Language | Java | `pom.xml` | `.jar` |
+| `gradle` | Language | Java, Kotlin, Android | `build.gradle` | `.jar` |
+| `npm` | Language | JavaScript, Node | `package.json` | `.tgz` tarball |
+| `dotnet` / NuGet | Language | .NET, C# | `.csproj` | `.nupkg` |
+| `go` | Language | Go | `go.mod` | module zip |
+| `cargo` | Language | Rust | `Cargo.toml` | `.crate` |
+| `gem` / `bundler` | Language | Ruby | `Gemfile` | `.gem` |
+
+A container image is one level up from all of these. A Dockerfile is the label, the registry is where the package lives, and `docker pull` is the install. Inside a Chainguard image you'll find the OS level done with `apk`, and whatever language level the application needs sitting on top of it.
+
+Q: A customer's Java app runs in a Chainguard image. Which two rows of this table does the scanner have to understand to tell them what's inside?
 
 > End of section
 </details>
@@ -627,6 +668,7 @@ Chainguard images are built this exact way, with different tools. melange reads 
 - **Binary**: One file of compiled code that you run, like `chainctl`
 - **Library**: Compiled code that programs call but you never run directly, like glibc
 - **Package**: The box a binary or library ships in, with a name, version, and dependencies, so a package manager can install and remove it cleanly
+- **Dependency**: Something that must already be on the machine for a program to run, like `bash` for `greet`. Packages list theirs so the package manager can install them first
 - **Root**: Admin user and/or top-level directory
 - **Service (daemon)**: Background process
 - **Package manager (OS)**: `apt`, `apk`

@@ -225,6 +225,7 @@ docker images
 ```bash
 cd ~/chai<Tab>     # Tab to autocomplete
 Ctrl + R           # Search command history by keyword
+history            # list out all previous commands I've run
 sudo               # Raise privileges of User before executing command 
 ```
 
@@ -263,6 +264,9 @@ echo 'echo "Hello world"' >> greet.sh
 # Verify the new addition
 # NOTE: Try the Up Arrow at the terminal prompt to bring up the previos 'cat' command
 cat greet.sh
+
+# If you want to see the file you just created and modified in an interactive (user-friendly) text editor:
+open -a TextEdit greet.sh     # <--- You might have to enter this command twice, close it when done reviewing
 
 # View and modify permissions
 ls -l greet.sh

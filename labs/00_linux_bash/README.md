@@ -231,7 +231,7 @@ sudo               # Raise privileges of User before executing command
 
 ---
 
-## Extra Credit: Make an script, turn it into a binary, turn it into a package, then turn it into a command
+## Extra Credit: Make a script, turn it into a binary, turn it into a package, then turn it into a command
 
 
 Optional. Worth doing if you have the time, none of it is required for the next lab.

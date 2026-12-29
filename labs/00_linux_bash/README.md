@@ -314,7 +314,7 @@ cat ~/.zshrc
 </details>
 
 <details>
-<summary><strong>Extra Credit 2 - turn your script into a binary</strong></summary>
+<summary><strong>Extra Credit 2 - Turn your script into a binary</strong></summary>
 
 Requires Extra Credit 1.
 
@@ -352,7 +352,7 @@ ls -lh greet*
 </details>
 
 <details>
-<summary><strong>Extra Credit 3 - $PATH, or how the terminal finds your commands</strong></summary>
+<summary><strong>Extra Credit 3 - $PATH: Turn your program into a command</strong></summary>
 
 Requires Extra Credit 2.
 
@@ -489,7 +489,7 @@ When a customer says "I installed it but the command isn't found", you now know 
 </details>
 
 <details>
-<summary><strong>Extra Credit 4 - turn your binary into a package</strong></summary>
+<summary><strong>Extra Credit 4 - Package your binary for portability and automated installation</strong></summary>
 
 Requires Extra Credit 3.
 

@@ -231,7 +231,7 @@ sudo               # Raise privileges of User before executing command
 
 ---
 
-## Extra Credit: Make a script, turn it into a binary, turn it into a package, then turn it into a command
+### Extra Credit: Make a script, turn it into a binary, then a command, then package it for scale and distribution
 
 
 Optional. Worth doing if you have the time, none of it is required for the next lab.
@@ -267,7 +267,7 @@ echo 'echo "Hello world"' >> greet.sh
 cat greet.sh
 
 # If you want to see the file you just created and modified in an interactive (user-friendly) text editor:
-open -a TextEdit greet.sh     # <--- You might have to enter this command twice, close it when done reviewing
+open -a TextEdit greet.sh     # <--- (Mac only) You might have to enter this command twice, close it when done reviewing
 
 # View and modify permissions
 ls -l greet.sh

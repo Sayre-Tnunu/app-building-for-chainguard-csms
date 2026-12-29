@@ -224,9 +224,7 @@ docker images
 
 ```bash
 cd ~/chai<Tab>     # Tab to autocomplete
-Ctrl + R           # Search history
-!!                 # Re-run last command
-!$                 # Use last argument of previous command
+Ctrl + R           # Search command history by keyword
 sudo               # Raise privileges of User before executing command 
 ```
 

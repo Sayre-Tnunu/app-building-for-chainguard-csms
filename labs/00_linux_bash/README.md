@@ -393,7 +393,7 @@ Now that you know `$PATH` is just a list, there are exactly two ways to get the 
 
 Both work. You'll do both. Way 1 is what package managers do, Way 2 is what you do when you can't (or don't want to) move the file.
 
-### Commands: Way 1 - move the binary onto the path
+### Commands: Way 1 - move the binary into a directory already on $PATH
 ```bash
 # Back to your working directory
 cd ~/chainguard-app-building

@@ -492,7 +492,7 @@ Requires Extra Credit 3.
 
 ### Concept Overview
 
-Three words that get mixed up constantly, and that you'll hear in every customer call:
+Three words that get mixed up constantly:
 
 - A **binary** is one file of compiled code that you run. `greet` is a binary. So is `chainctl`.
 - A **library** is compiled code that other programs call. You never run it directly. glibc is the famous one.

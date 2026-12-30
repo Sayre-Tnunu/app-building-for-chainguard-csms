@@ -326,7 +326,7 @@ A: A script is plain text that needs a runtime installed on the machine to read 
 
 NOTE: Some languages (Go, Rust, C) compile binaries all the way to machine code, which means they need no runtime installed at all. But we're making a bash binary, so the bash runtime is still needed to run it. Knowing which kind a customer's app is tells you what their image has to carry.
 
-[NOTE ABOUT ALL COMPUTERS]: The CPU only ever runs machine code. This is true of ALL COMPUTERS. The only difference is how and when, or whether, your human-readable code gets translated into machine code. Compiled languages produce it in advance (build time) and ship it as the binary (C, Go, Rust) <-- big performance gain over interpreted languages! Everything else carries a runtime (interpreter) that produces or supplies the machine code while the program runs. Here is how that plays out across the languages you'll run into at customers:
+[NOTE ABOUT ALL COMPUTERS]: The CPU only ever runs machine code. This is true of ALL COMPUTERS. The only difference is how and when your human-readable code ends up as machine code inside the CPU. Compiled languages produce it in advance (build time) and ship it as the binary (C, Go, Rust) <-- big performance gain over interpreted languages! Everything else carries a runtime (interpreter) that produces or supplies the machine code while the program runs. Here is how that plays out across the languages you'll run into at customers:
 
 | Language | What you normally get | How (and when) does your code reach the CPU? | Tool that makes it | Runtime still needed? | Faster than the script? | Hides your source? | Why bother making the binary |
 |---|---|---|---|---|---|---|---|

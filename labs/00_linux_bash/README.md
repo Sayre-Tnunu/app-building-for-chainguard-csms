@@ -352,7 +352,7 @@ ls -lh greet*
 </details>
 
 <details>
-<summary><strong>Extra Credit 3 - $PATH: Turn your binary into a command</strong></summary>
+<summary><strong>Extra Credit 3 - Turn your binary into a command with $PATH variable</strong></summary>
 
 Requires Extra Credit 2.
 

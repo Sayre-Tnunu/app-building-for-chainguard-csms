@@ -231,7 +231,7 @@ sudo               # Raise privileges of User before executing command
 
 ---
 
-## Extra Credit: Make an app, turn it into a binary, then turn it into a package
+### Extra Credit: Make a script, turn it into a binary, then a command, then package it for scale and distribution
 
 
 Optional. Worth doing if you have the time, none of it is required for the next lab.
@@ -267,7 +267,7 @@ echo 'echo "Hello world"' >> greet.sh
 cat greet.sh
 
 # If you want to see the file you just created and modified in an interactive (user-friendly) text editor:
-open -a TextEdit greet.sh     # <--- You might have to enter this command twice, close it when done reviewing
+open -a TextEdit greet.sh     # <--- (Mac only) You might have to enter this command twice, close it when done reviewing
 
 # View and modify permissions
 ls -l greet.sh
@@ -314,7 +314,7 @@ cat ~/.zshrc
 </details>
 
 <details>
-<summary><strong>Extra Credit 2 - turn your script into a binary</strong></summary>
+<summary><strong>Extra Credit 2 - Turn your script into a binary</strong></summary>
 
 Requires Extra Credit 1.
 
@@ -352,7 +352,7 @@ ls -lh greet*
 </details>
 
 <details>
-<summary><strong>Extra Credit 3 - $PATH, or how the terminal finds your commands</strong></summary>
+<summary><strong>Extra Credit 3 - $PATH: Turn your binary into a command</strong></summary>
 
 Requires Extra Credit 2.
 
@@ -391,7 +391,7 @@ Now that you know `$PATH` is just a list, there are exactly two ways to get the 
 
 Both work. Way 1 is what package managers do, Way 2 is what you do when you can't (or don't want to) move the file. We'll focus on Way 1 for the next exercise.
 
-### Commands: Way 1 - move the binary onto the path
+### Commands: Way 1 - move the binary into a directory already on $PATH
 ```bash
 # Back to your working directory
 cd ~/chainguard-app-building
@@ -479,19 +479,19 @@ hello
 
 </details>
 
-### What this means for your clients
+### What this means for clients
 
-When a customer says "I installed it but the command isn't found", you now know the three questions to ask:
+When a customer says "I installed it but the command isn't found", three questions to ask:
 
 1. Where did the install actually put the binary? (`ls -l` on the directory, or the install tool's output)
 2. Is that directory on their `$PATH`? (`echo $PATH`)
-3. If not, pick a way: move the binary into a directory that is on the path (Way 1), or add its directory to `$PATH` in their shell config (Way 2).
+3. If not: Move the binary into a directory that is on the path (Way 1)
 
 > End of section
 </details>
 
 <details>
-<summary><strong>Extra Credit 4 - turn your binary into a package</strong></summary>
+<summary><strong>Extra Credit 4 - Package your binary, for portability and automated installation</strong></summary>
 
 Requires Extra Credit 3.
 

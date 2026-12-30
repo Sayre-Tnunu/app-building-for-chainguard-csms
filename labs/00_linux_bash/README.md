@@ -358,17 +358,15 @@ Requires Extra Credit 2.
 
 ### Concept Overview
 
-Here is a question that comes up with customers all the time, in one form or another:
+Here is a question that comes up sometimes:
 
 > "I installed yarn in the node image and the binary is sitting right there in `/usr/bin`, but when I run `yarn` the terminal says `command not found`. Why?"
 
-The tool is installed. The file is on disk. The terminal still can't find it. The answer is always the same variable: `$PATH`.
+The tool is installed. The file is on disk. The terminal still can't find it. Often its becasue of this variable: `$PATH`.
 
-When you type a command, the shell does not search your whole computer for it. It only looks in a short list of directories. That list is `$PATH`. If the binary is in one of those directories, you can run it by name from anywhere. If it isn't, you have to tell the shell exactly where the file is (that's what the `./` in `./greet.sh.x` does: "the one right here, in this directory").
+When you type a command, the shell does not search your whole computer for the corresponding program to run. It only looks in a short list of directories. That list is inside the `$PATH` variable. If the binary is in one of those directories, you can run it by name from anywhere. If it isn't, you have to tell the shell exactly where the file is (that's what the `./` in `./greet.sh.x` does: "run the file that's right here, in this directory").
 
-That's why `brew install chainctl` works from any directory. `brew` drops the binary into a directory that is already on your `$PATH`.
-
-It's also why a fresh Homebrew install needs a new terminal window before `brew` works. Homebrew lives in `/opt/homebrew/bin`, which isn't on `$PATH` out of the box. The installer wrote a one-line file into `/etc/paths.d/` that macOS reads when a new terminal starts. Your old window built its `$PATH` before that file existed, so it can't find `brew`. Exactly the yarn problem above. (Older installers did this a different way, by asking you to add `eval "$(/opt/homebrew/bin/brew shellenv)"` to `~/.zprofile`. If you installed Homebrew a while ago you'll probably find that line there.)
+That's why `brew install chainctl` works from any directory. `brew` drops the binary into a directory that is already on your `$PATH`. But our `greet` program is not set up to do that (yet). 
 
 ### Commands: See the list
 ```bash
@@ -391,7 +389,7 @@ Now that you know `$PATH` is just a list, there are exactly two ways to get the 
 1. **Move the binary into a directory that is already on the list.** This is what `brew` does for you. You don't touch `$PATH` at all.
 2. **Add the binary's directory to the list.** The binary stays where it is, `$PATH` gets one entry longer.
 
-Both work. You'll do both. Way 1 is what package managers do, Way 2 is what you do when you can't (or don't want to) move the file.
+Both work. Way 1 is what package managers do, Way 2 is what you do when you can't (or don't want to) move the file. We'll focus on Way 1 for the next exercise.
 
 ### Commands: Way 1 - move the binary into a directory already on $PATH
 ```bash
@@ -431,7 +429,9 @@ echo $PATH | tr ':' '\n'
 
 > Note: `./greet.sh.x` is also gone from your working directory now. Run `ls` to confirm. The file moved, it was not copied.
 
-### Commands: Way 2 - add a directory to the path
+<details>
+<summary><strong>Commands: Way 2 - add a directory to the path</strong></summary>
+
 ```bash
 # Make a bin folder inside your working directory. This is a common convention for "binaries live here"
 mkdir -p ~/chainguard-app-building/bin
@@ -476,6 +476,8 @@ hello
 ```
 
 > Note: That line in `~/.zshrc` is permanent until you remove it. It's harmless, but if you ever want it gone, open `~/.zshrc` in a text editor (`open -a TextEdit ~/.zshrc`), delete the `export PATH=...` line, and `source ~/.zshrc`. Don't just copy `~/.zshrc.bak` back over it. That backup was taken before you added `MACGUFFIN` in Module 2, and the later labs need `MACGUFFIN`. The `.bak` is your safety net if you ever mangle the file, not your undo button for one line.
+
+</details>
 
 ### What this means for clients
 

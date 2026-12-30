@@ -330,9 +330,9 @@ The CPU only ever runs machine code. Compiled languages produce it in advance an
 
 | Language | What you normally get | When does it become machine code? | Tool that makes it | Runtime still needed? | Faster than the script? | Hides your source? | Why bother making the binary |
 |---|---|---|---|---|---|---|---|
-| Bash | A wrapper binary with the script scrambled inside | Never. The runtime's own machine code runs your lines | `shc` | Yes, bash | No | Weakly | Ship one file, deter casual programmers from stealing your super awesome valuable code |
-| Python | A bundle: your scripts plus a copy of Python in one file | Never. The runtime's own machine code runs your lines | PyInstaller | No, packed inside | No | Weakly | Ship one file to people without Python, same small deterrant value as Bash |
-| JavaScript (Node) | A bundle: your code plus a copy of Node in one file | Never. The runtime's own machine code runs your lines | `pkg`, Node single-executable builds | No, packed inside | No | Weakly | Same as Python |
+| Bash | A wrapper binary with the script scrambled inside | Never. The runtime reads each line of your human-readable code and runs its own machine code for it | `shc` | Yes, bash | No | Weakly | Ship one file, deter casual programmers from stealing your super awesome valuable code |
+| Python | A bundle: your scripts plus a copy of Python in one file | Never. The runtime reads each line of your human-readable code and runs its own machine code for it | PyInstaller | No, packed inside | No | Weakly | Ship one file to people without Python, same small deterrant value as Bash |
+| JavaScript (Node) | A bundle: your code plus a copy of Node in one file | At run time, inside the runtime (V8 compiles hot code as it runs) | `pkg`, Node single-executable builds | No, packed inside | No | Weakly | Same as Python |
 | Java | Bytecode (`.class` files zipped into a `.jar`) | At run time, inside the runtime | `javac`, Maven, Gradle | Yes, the JVM | Yes, the JVM compiles hot code as it runs | Barely (decompiles easily) | Run the same `.jar` on any OS with a JVM |
 | C# / .NET | Bytecode (IL in a `.dll` or `.exe`) | At run time, inside the runtime | `dotnet build` | Yes, the .NET runtime | Yes, same idea as Java | Barely (decompiles easily) | Same as Java |
 | Go | Machine code | At build time. The binary is the machine code | `go build` | No | Yes | Well, (strings and names can still be read, all else is 'gobbledy-gook') | One self-contained file, nothing to install, tiny images |

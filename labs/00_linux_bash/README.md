@@ -237,7 +237,7 @@ sudo               # Raise privileges of User before executing command
 Optional. Worth doing if you have the time, none of it is required for the next lab.
 
 <details>
-<summary><strong>Extra Credit 1 - File Operations, Permissions & Variables</strong></summary>
+<summary><strong>Extra Credit 1 - Write the script, make it executable, run it</strong></summary>
 
 ### Concept Overview
 Being able to create, view, modify, and run files is a core part of working in a Linux environment. This section combines file operations with file permissions and environment variables to keep things practical and task-based.

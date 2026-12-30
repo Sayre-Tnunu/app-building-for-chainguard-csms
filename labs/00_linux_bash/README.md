@@ -326,23 +326,6 @@ A: A script is plain text that needs a runtime installed on the machine to read 
 
 NOTE: Some languages (Go, Rust, C) compile binaries all the way to machine code, which means they need no runtime installed at all. But we're making a bash binary, so the bash runtime is still needed to run it. Knowing which kind a customer's app is tells you what their image has to carry.
 
-[NOTE ABOUT ALL COMPUTERS]: The CPU only ever runs machine code. This is true of ALL COMPUTERS. The only difference is how and when your human-readable code ends up as machine code inside the CPU. Compiled languages produce it in advance (build time) and ship it as the binary (C, Go, Rust) <-- big performance gain over interpreted languages! Everything else carries a runtime (interpreter) that produces or supplies the machine code while the program runs. Here is how that plays out across the languages you'll run into at customers:
-
-| Language | What you normally get | How (and when) does your code reach the CPU? | Tool that makes it | Runtime still needed? | Faster than the script? | Hides your source? | Why bother making the binary |
-|---|---|---|---|---|---|---|---|
-| Bash | A wrapper binary with the script scrambled inside | At run time, line by line. The runtime reads each line and runs its own machine code for it | `shc` | Yes, bash | No | Weakly | Ship one file, deter casual programmers from stealing your super awesome valuable code |
-| Python | A bundle: your scripts plus a copy of Python in one file | At run time, line by line. The runtime reads each line and runs its own machine code for it | PyInstaller | No, packed inside | No | Weakly | Ship one file to people without Python, same small deterrant value as Bash |
-| JavaScript (Node) | A bundle: your code plus a copy of Node in one file | At run time. The runtime compiles your code to machine code as it runs | `pkg`, Node single-executable builds | No, packed inside | No | Weakly | Same as Python |
-| Java | Bytecode (`.class` files zipped into a `.jar`) | At run time. The runtime compiles your code to machine code as it runs | `javac`, Maven, Gradle | Yes, the JVM | Yes, the JVM compiles hot code as it runs | Barely (decompiles easily) | Run the same `.jar` on any OS with a JVM |
-| C# / .NET | Bytecode (IL in a `.dll` or `.exe`) | At run time. The runtime compiles your code to machine code as it runs | `dotnet build` | Yes, the .NET runtime | Yes, same idea as Java | Barely (decompiles easily) | Same as Java |
-| Go | Machine code | At build time. The compiler turned it into machine code, and the binary is that machine code | `go build` | No | Yes | Well, (strings and names can still be read, all else is 'gobbledy-gook') | One self-contained file, nothing to install, tiny images |
-| Rust | Machine code | At build time. The compiler turned it into machine code, and the binary is that machine code | `cargo build` | No | Yes | Well, (strings and names can still be read, all else is 'gobbledy-gook') | Same as Go, plus memory safety checked at compile time |
-| C | Machine code | At build time. The compiler turned it into machine code, and the binary is that machine code | `gcc`, `clang` | Mostly no, needs the OS's C library | Yes | Well, (strings and names can still be read, all else is 'gobbledy-gook') | Same as Go, oldest and most widespread |
-
-NOTE: Hiding the source is the traditional reason commercial software ships as binaries instead of code, and it's why tools like `shc` exist for languages that have no compile step. Treat it as a deterrent, not protection: a determined person can recover a scrambled script or decompile bytecode, which is why commercial Java vendors run "obfuscators" that rename everything to gibberish first. Most companies today protect code by running it as a service rather than shipping it at all.
-
-NOTE: Java and .NET can also be compiled all the way to machine code with newer tools (GraalVM native-image, .NET Native AOT). Those are the exception, not the default, so you'll rarely see them at a customer.
-
 ```bash
 # Make sure you are in your working directory
 cd ~/chainguard-app-building
@@ -373,6 +356,23 @@ ls -lh greet*
 ```
 
 > Note: Leave `greet.sh.x` right where it is. We need it for Extra Credit 3.
+
+[NOTE ABOUT ALL COMPUTERS]: The CPU only ever runs machine code. This is true of ALL COMPUTERS. The only difference is how and when your human-readable code ends up as machine code inside the CPU. Compiled languages produce it in advance (build time) and ship it as the binary (C, Go, Rust) <-- big performance gain over interpreted languages! Everything else carries a runtime (interpreter) that produces or supplies the machine code while the program runs. Here is how that plays out across the languages you'll run into at customers:
+
+| Language | What you normally get | How (and when) does your code reach the CPU? | Tool that makes it | Runtime still needed? | Faster than the script? | Hides your source? | Why bother making the binary |
+|---|---|---|---|---|---|---|---|
+| Bash | A wrapper binary with the script scrambled inside | At run time, line by line. The runtime reads each line and runs its own machine code for it | `shc` | Yes, bash | No | Weakly | Ship one file, deter casual programmers from stealing your super awesome valuable code |
+| Python | A bundle: your scripts plus a copy of Python in one file | At run time, line by line. The runtime reads each line and runs its own machine code for it | PyInstaller | No, packed inside | No | Weakly | Ship one file to people without Python, same small deterrant value as Bash |
+| JavaScript (Node) | A bundle: your code plus a copy of Node in one file | At run time. The runtime compiles your code to machine code as it runs | `pkg`, Node single-executable builds | No, packed inside | No | Weakly | Same as Python |
+| Java | Bytecode (`.class` files zipped into a `.jar`) | At run time. The runtime compiles your code to machine code as it runs | `javac`, Maven, Gradle | Yes, the JVM | Yes, the JVM compiles hot code as it runs | Barely (decompiles easily) | Run the same `.jar` on any OS with a JVM |
+| C# / .NET | Bytecode (IL in a `.dll` or `.exe`) | At run time. The runtime compiles your code to machine code as it runs | `dotnet build` | Yes, the .NET runtime | Yes, same idea as Java | Barely (decompiles easily) | Same as Java |
+| Go | Machine code | At build time. The compiler turned it into machine code, and the binary is that machine code | `go build` | No | Yes | Well, (strings and names can still be read, all else is 'gobbledy-gook') | One self-contained file, nothing to install, tiny images |
+| Rust | Machine code | At build time. The compiler turned it into machine code, and the binary is that machine code | `cargo build` | No | Yes | Well, (strings and names can still be read, all else is 'gobbledy-gook') | Same as Go, plus memory safety checked at compile time |
+| C | Machine code | At build time. The compiler turned it into machine code, and the binary is that machine code | `gcc`, `clang` | Mostly no, needs the OS's C library | Yes | Well, (strings and names can still be read, all else is 'gobbledy-gook') | Same as Go, oldest and most widespread |
+
+NOTE: Hiding the source is the traditional reason commercial software ships as binaries instead of code, and it's why tools like `shc` exist for languages that have no compile step. Treat it as a deterrent, not protection: a determined person can recover a scrambled script or decompile bytecode, which is why commercial Java vendors run "obfuscators" that rename everything to gibberish first. Most companies today protect code by running it as a service rather than shipping it at all.
+
+NOTE: Java and .NET can also be compiled all the way to machine code with newer tools (GraalVM native-image, .NET Native AOT). Those are the exception, not the default, so you'll rarely see them at a customer.
 
 </details>
 

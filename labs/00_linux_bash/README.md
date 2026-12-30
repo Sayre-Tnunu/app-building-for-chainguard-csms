@@ -357,7 +357,7 @@ ls -lh greet*
 
 > Note: Leave `greet.sh.x` right where it is. We need it for Extra Credit 3.
 
-[NOTE ABOUT ALL COMPUTERS]: The CPU only ever runs machine code. This is true of ALL COMPUTERS. The only difference is how and when your human-readable code ends up as machine code inside the CPU. Compiled languages produce it in advance (build time) and ship it as the binary (C, Go, Rust) <-- big performance gain over interpreted languages! Everything else carries a runtime (interpreter) that produces or supplies the machine code while the program runs. Here is how that plays out across the languages you'll run into at customers:
+[NOTE ABOUT ALL COMPUTERS]: The CPU only ever runs machine code. This is true of ALL COMPUTERS. The only difference is how and when your human-readable code ends up as machine code inside the CPU. Compiled languages produce it in advance (build time) and ship it as the binary (C, Go, Rust) <-- big performance gain over interpreted languages! Everything else waits until run time, carrying a runtime (interpreter) that produces or supplies the machine code while the program runs. Here is how that plays out across the languages you'll run into at customers:
 
 | Language | What you normally get | How (and when) does your code reach the CPU? | Tool that makes it | Runtime still needed? | Faster than the script? | Hides your source? | Why bother making the binary |
 |---|---|---|---|---|---|---|---|

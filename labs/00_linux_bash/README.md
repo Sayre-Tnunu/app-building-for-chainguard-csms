@@ -326,6 +326,23 @@ A: A script is plain text that needs a runtime installed on the machine to read 
 
 NOTE: Some languages (Go, Rust, C) compile binaries all the way to machine code, which means they need no runtime installed at all. But we're making a bash binary, so the bash runtime is still needed to run it. Knowing which kind a customer's app is tells you what their image has to carry.
 
+Here is how that plays out across the languages you'll run into at customers:
+
+| Language | What you normally get | Tool that makes it | Runtime still needed? | Faster than the script? | Hides your source? | Why bother making the binary |
+|---|---|---|---|---|---|---|
+| Bash | A wrapper binary with the script scrambled inside | `shc` | Yes, bash | No | Weakly | Ship one file, deter casual readers |
+| Python | A bundle: your scripts plus a copy of Python in one file | PyInstaller | No, packed inside | No | Weakly | Ship one file to people without Python |
+| JavaScript (Node) | A bundle: your code plus a copy of Node in one file | `pkg`, Node single-executable builds | No, packed inside | No | Weakly | Same as Python |
+| Java | Bytecode (`.class` files zipped into a `.jar`) | `javac`, Maven, Gradle | Yes, the JVM | Yes, the JVM compiles hot code as it runs | Barely (decompiles easily) | Run the same `.jar` on any OS with a JVM |
+| C# / .NET | Bytecode (IL in a `.dll` or `.exe`) | `dotnet build` | Yes, the .NET runtime | Yes, same idea as Java | Barely (decompiles easily) | Same as Java |
+| Go | Machine code | `go build` | No | Yes | Well | One self-contained file, nothing to install, tiny images |
+| Rust | Machine code | `cargo build` | No | Yes | Well | Same as Go, plus memory safety checked at compile time |
+| C | Machine code | `gcc`, `clang` | Mostly no, needs the OS's C library | Yes | Well | Same as Go, oldest and most widespread |
+
+NOTE: Hiding the source is the traditional reason commercial software ships as binaries instead of code, and it's why tools like `shc` exist for languages that have no compile step. Treat it as a deterrent, not protection: a determined person can recover a scrambled script or decompile bytecode, which is why commercial Java vendors run "obfuscators" that rename everything to gibberish first. Most companies today protect code by running it as a service rather than shipping it at all.
+
+NOTE: Java and .NET can also be compiled all the way to machine code with newer tools (GraalVM native-image, .NET Native AOT). Those are the exception, not the default, so you'll rarely see them at a customer.
+
 ```bash
 # Make sure you are in your working directory
 cd ~/chainguard-app-building

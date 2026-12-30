@@ -318,10 +318,13 @@ cat ~/.zshrc
 
 Requires Extra Credit 1.
 
-Q: What is a 'binary'? How is it different from a script? 
-A: A script is plain text that an interpreter like bash reads and runs line by line, so anyone can open it and change it. A binary is a file the computer runs directly, and it can be built from many source files at once, so a whole program (chainctl is hundreds of Go files) ships as one self-contained thing with all the raw code files now blended into one that you can hand to a user, copy onto a path, or package, with its contents hidden from view. 
 
-[NOTE]: Some languages (Go, Rust, C) compile binaries all the way to `machine code` (which means they do not require a runtime language installed to interpret)! But we're making a bash binary, so a language interpretor (bash in  this case) is still needed to run it.
+Q: What is a 'binary'? How is it different from a script?
+
+
+A: A script is plain text that needs a runtime installed on the machine to read it and run it line by line (bash for shell scripts, Python for Python scripts, Java for Java apps). You'll also hear a runtime called an interpreter, same thing. A binary is a file the computer runs directly, and it can be built from many source files at once, so a whole program (chainctl is hundreds of Go files) ships as one self-contained thing with all the raw code files now blended into it. This allows you to hand it to a user, copy onto a path, or package it, abstracting away a lot of complexity.
+
+NOTE: Some languages (Go, Rust, C) compile binaries all the way to machine code, which means they need no runtime installed at all. But we're making a bash binary, so the bash runtime is still needed to run it. Knowing which kind a customer's app is tells you what their image has to carry.
 
 ```bash
 # Make sure you are in your working directory

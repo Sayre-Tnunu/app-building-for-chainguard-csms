@@ -430,7 +430,7 @@ echo $PATH | tr ':' '\n'
 > Note: `./greet.sh.x` is also gone from your working directory now. Run `ls` to confirm. The file moved, it was not copied.
 
 <details>
-<summary><strong>OPTIONAL (if you just want to see how to do Way 2) - add a directory to the path</strong></summary>
+<summary><strong>Way 2 - OPTIONAL (if you just want to see how to do it) - add a directory to the path</strong></summary>
 
 ```bash
 # Make a bin folder inside your working directory. This is a common convention for "binaries live here"

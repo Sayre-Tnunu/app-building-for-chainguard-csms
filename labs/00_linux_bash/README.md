@@ -542,7 +542,7 @@ Requires Extra Credit 3.
 
 Three words that get mixed up constantly:
 
-- A **binary** is one file of compiled code that you run. `greet` is a binary. So is `chainctl`.
+- A **binary** is one file of compiled code that you run. `greet` is a binary. So is `chainctl`. Compiled here just means a build tool produced it. It might be machine code (`chainctl`) or a wrapped script (`greet`).
 - A **library** is compiled code that other programs call. You never run it directly. glibc is the famous one.
 - A **package** is the box the binary (or library) ships in. It holds the files plus a label: name, version, what it needs. A package manager reads the label so it can install, upgrade, and remove the contents cleanly.
 

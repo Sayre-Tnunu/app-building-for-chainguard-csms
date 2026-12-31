@@ -355,9 +355,21 @@ cat greet.sh
 ls -lh greet*
 ```
 
-> Note: Leave `greet.sh.x` right where it is. We need it for Extra Credit 3.
+> Notes: 
 
-[IMPORTANT NOTE ABOUT COMPUTERS AND MACHINE CODE]: The CPU only ever runs machine code. This is true of ALL COMPUTERS. Machine code is the CPU's own language: a stream of numbers where each number is an instruction the processor is wired to carry out directly, like add these two values, copy this to memory, or jump to that instruction. Each CPU family (Intel and AMD x86, Apple and ARM) has its own set, which is why a binary built for one won't run on the other. The only difference is how and when your human-readable code ends up as machine code inside the CPU. Compiled languages produce it in advance (build time) and ship it as the binary (C, Go, Rust) <-- big performance gain over interpreted languages! Everything else waits until run time, carrying a runtime (interpreter) that produces or supplies the machine code while the program runs. Here is how that plays out across the languages you'll run into at customers:
+- Leave `greet.sh.x` right where it is. We need it for Extra Credit 3.
+
+#### [NOTES ON TERMS: MACHINE CODE, COMPILING, BINARY]: 
+
+- The CPU of any computer only ever runs machine code. Machine code is the CPU's native language: instructions stored as binary (ones and zeroes) that the processor is wired to carry out directly, like 'add these two values' or 'copy this to memory'. A compiler program (like `sch` for bash) 
+
+- Compiling translates source code into a binary the CPU can run directly, making it fast and self-contained. Shipping only the binary also keeps the source private, which is why commercial software ships that way. shc tries to do the same for shell scripts by encrypting them, but it's easy to get around.
+
+- Each CPU family (Intel and AMD x86, Apple and ARM) has its own set, which is why a binary built for one won't run on the other. The only difference is how and when your human-readable code ends up as machine code inside the CPU. Compiled languages (C, Go, Rust) produce the entire application binary in advance (build time) <-- big performance gain over interpreted languages! 
+
+- Everything else waits until run time, carrying a runtime (interpreter) that produces or supplies the machine code while the program runs. 
+
+- Here is how that plays out across the languages you'll run into at customers:
 
 | Language | What you normally get | How (and when) does your code reach the CPU? | Tool that makes it | Runtime still needed? | Faster than the script? | Hides your source? | Why bother making the binary |
 |---|---|---|---|---|---|---|---|
@@ -370,9 +382,15 @@ ls -lh greet*
 | Rust | Machine code | At build time. The compiler turned it into machine code, and the binary is that machine code | `cargo build` | No | Yes | Well, (strings and names can still be read, all else is 'gobbledy-gook') | Same as Go, plus memory safety checked at compile time |
 | C | Machine code | At build time. The compiler turned it into machine code, and the binary is that machine code | `gcc`, `clang` | Mostly no, needs the OS's C library | Yes | Well, (strings and names can still be read, all else is 'gobbledy-gook') | Same as Go, oldest and most widespread |
 
-NOTE: Hiding the source is the traditional reason commercial software ships as binaries instead of code, and it's why tools like `shc` exist for languages that have no compile step. Treat it as a deterrent, not protection: a determined person can recover a scrambled script or decompile bytecode, which is why commercial Java vendors run "obfuscators" that rename everything to gibberish first. Most companies today protect code by running it as a service rather than shipping it at all.
+NOTES: 
 
-NOTE: Java and .NET can also be compiled all the way to machine code with newer tools (GraalVM native-image, .NET Native AOT). Those are the exception, not the default, so you'll rarely see them at a customer.
+- Most software is compiled to binaries because that's how it runs efficiently on the target machine. Commercial vendors also benefit because shipping only binaries keeps their source code private. 
+  - Tools like shc try to get that privacy for shell scripts by encrypting and wrapping them, though the protection is easy to get around.
+
+- Treat it as a deterrent, not protection: a determined person can recover a scrambled script or decompile bytecode, which is why commercial Java vendors run "obfuscators" that rename everything to gibberish first. 
+  - Many companies protect code by running it as a service rather than shipping it at all (SAAS).
+
+- Java and .NET can also be compiled all the way to machine code with newer tools (GraalVM native-image, .NET Native AOT). Those are the exception, not the default, so you'll rarely see them at a customer.
 
 </details>
 

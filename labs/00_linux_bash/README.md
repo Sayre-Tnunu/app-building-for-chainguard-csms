@@ -359,9 +359,9 @@ ls -lh greet*
 
 - Leave `greet.sh.x` right where it is. We need it for Extra Credit 3.
 
-#### [NOTES ON TERMS: MACHINE CODE, COMPILING, BINARY]: 
+#### [Notes on other terms: Machine Code, Compiling]: 
 
-- The CPU of any computer only ever runs machine code. Machine code is the CPU's native language: instructions stored as binary (ones and zeroes) that the processor is wired to carry out directly, like 'add these two values' or 'copy this to memory'. A compiler program (like `sch` for bash) 
+- The CPU of any computer only ever runs machine code. Machine code is the CPU's native language: instructions stored as binary (1's and 0's) that the processor is wired to carry out directly, like 'add these two values' or 'copy this to memory'. A compiler program (like `sch` for bash) is part of the process for getting the 1's and 0's into the CPU.
 
 - Compiling translates source code into a binary the CPU can run directly, making it fast and self-contained. Shipping only the binary also keeps the source private, which is why commercial software ships that way. shc tries to do the same for shell scripts by encrypting them, but it's easy to get around.
 

@@ -682,7 +682,7 @@ Chainguard images are built this exact way, with different tools. melange reads 
 
 Every ecosystem you'll meet at a customer has the same shape as what you just built: a package manager, a manifest file that names the thing and lists its dependencies (think of it as the 'label' you write to go with the binary), and a package file that the manager downloads and unpacks. Only the names change. OS-level managers install things for the whole machine (or the whole container image). Language-level managers install things for one program. A manifest is not an SBOM. The manifest says what the author asked for, an SBOM is generated afterward and says what actually ended up inside, which is why scanners read SBOMs instead.
 
-| Package manager | Level | Used with | Manifest file (the label you write) | The package file |
+| Package manager | Level | Used with | Manifest file (list out all the libraries you need for your app) | The package file |
 |---|---|---|---|---|
 | `brew` (Homebrew) | OS | macOS | formula (`greet.rb`) | `.tar.gz` (a prebuilt one is a "bottle", `.bottle.tar.gz`) |
 | `apk` | OS | Alpine, Wolfi, Chainguard images | melange YAML | `.apk` |

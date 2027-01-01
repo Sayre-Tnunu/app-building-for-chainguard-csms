@@ -521,15 +521,6 @@ hello
 > Note: That line in `~/.zshrc` is permanent until you remove it. It's harmless, but if you ever want it gone, open `~/.zshrc` in a text editor (`open -a TextEdit ~/.zshrc`), delete the `export PATH=...` line, and `source ~/.zshrc`. Don't just copy `~/.zshrc.bak` back over it. That backup was taken before you added `MACGUFFIN` in Module 2, and the later labs need `MACGUFFIN`. The `.bak` is your safety net if you ever mangle the file, not your undo button for one line.
 
 </details>
-
-### What this means for clients
-
-When a customer says "I installed it but the command isn't found", three questions to ask:
-
-1. Where did the install actually put the binary? (`ls -l` on the directory, or the install tool's output)
-2. Is that directory on their `$PATH`? (`echo $PATH`)
-3. If not: Move the binary into a directory that is on the path (Way 1)
-
 > End of section
 </details>
 
@@ -674,10 +665,6 @@ brew untap lab00/tools
 
 > Note: The dry run also lists `bash` (and `ncurses`, which bash needs) under "Would autoremove". Homebrew installed those only because `greet` asked for them, nothing else uses them, so it tidies them up when `greet` goes. That's the Homebrew copy of bash, not the one macOS ships at `/bin/bash`, which stays put. If the list ever names something you installed on purpose, `brew install <name>` brings it back and marks it as wanted so it stays.
 
-### What this means for your customers
-
-Chainguard images are built this exact way, with different tools. melange reads a YAML recipe (the formula), builds the files, and produces an apk package with a name, a version, a checksum, and an SBOM. apko then assembles images out of those packages. When a scanner reports a CVE in an image, it's reporting on a package, and the fix is a new package version. When a customer says "the scanner missed something" or "it flagged a file I never run", the first question is the one from this section: was it installed as a package, or copied in?
-
 ### The same three pieces, everywhere
 
 Every ecosystem you'll meet at a customer has the same shape as what you just built: a package manager, a manifest file that names the thing and lists its dependencies (think of it as the 'label' you write to go with the binary), and a package file that the manager downloads and unpacks. Only the names change. OS-level managers install things for the whole machine (or the whole container image). Language-level managers install things for one program. A manifest is not an SBOM. The manifest says what the author asked for, an SBOM is generated afterward and says what actually ended up inside, which is why scanners read SBOMs instead.
@@ -716,7 +703,7 @@ Q: A customer's Java app runs in a Chainguard image. Which two rows of this tabl
 - **Binary**: One file of compiled code that you run, like `chainctl`
 - **Library**: Compiled code that programs call but you never run directly, like glibc
 - **Package**: The box a binary or library ships in, with a name, version, and dependencies, so a package manager can install and remove it cleanly
-- **Dependency**: Something that must already be on the machine for a program to run, like `bash` for `greet`. Packages list theirs so the package manager can install them first
+- **Dependency**: Anything else that must already be on the machine for a program to run, like bash for greet. In a manifest, a dependency is named as a package, and installing that package puts the program or library on disk. Package managers read the list so they can install dependencies first.
 - **Root**: Admin user and/or top-level directory
 - **Service (daemon)**: Background process
 - **Package manager (OS)**: `apt`, `apk`
